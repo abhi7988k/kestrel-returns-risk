@@ -1,0 +1,652 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kestrel Home | Returns Risk Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    color: #263238;
+    padding: 28px 16px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #173b57;
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+
+header p {
+    color: #687782;
+}
+
+.api-status {
+    background: white;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    border: 1px solid #e0e5e9;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 7px;
+    background: #999;
+}
+
+.connected .status-dot {
+    background: #159957;
+}
+
+.disconnected .status-dot {
+    background: #d64545;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.section-title {
+    color: #173b57;
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.subsection {
+    color: #31546c;
+    font-size: 15px;
+    margin: 22px 0 14px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #edf0f2;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d6dde3;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #245778;
+    box-shadow: 0 0 0 2px rgba(36,87,120,0.1);
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button {
+    padding: 13px 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.predict-btn {
+    flex: 1;
+    background: #173b57;
+    color: white;
+}
+
+.predict-btn:hover {
+    background: #245778;
+}
+
+.reset-btn {
+    background: #edf1f4;
+    color: #344b5b;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.result {
+    display: none;
+}
+
+.result-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.score {
+    font-size: 42px;
+    font-weight: bold;
+    color: #173b57;
+    margin: 12px 0;
+}
+
+.risk {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.high {
+    background: #fde8e7;
+    color: #b42318;
+}
+
+.medium {
+    background: #fff1d6;
+    color: #946200;
+}
+
+.low {
+    background: #e4f5eb;
+    color: #187443;
+}
+
+.progress-track {
+    height: 12px;
+    background: #e9edf1;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #d97757;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.reasons {
+    padding-left: 20px;
+    line-height: 1.9;
+    margin-top: 12px;
+}
+
+.result-subtitle {
+    color: #173b57;
+    font-size: 17px;
+    margin-top: 25px;
+}
+
+.note, .error {
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.note {
+    color: #687782;
+}
+
+.error {
+    color: #b42318;
+}
+
+footer {
+    text-align: center;
+    color: #84919a;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 16px 10px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div>
+        <h1>Kestrel Home</h1>
+        <p>Order Returns Risk Prediction Dashboard</p>
+    </div>
+
+    <div class="api-status disconnected" id="apiStatus">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Checking API...</span>
+    </div>
+</header>
+
+<section class="card">
+    <h2 class="section-title">Order Information</h2>
+
+    <form id="predictionForm">
+
+        <h3 class="subsection">Order Details</h3>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>SKU</label>
+                <input name="sku" value="SKU001" required>
+            </div>
+
+            <div class="field">
+                <label>Sales Channel</label>
+                <select name="sales_channel">
+                    <option value="web">Web</option>
+                    <option value="app">App</option>
+                    <option value="marketplace">Marketplace</option>
+                    <option value="partner_outlet">Partner Outlet</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Payment Mode</label>
+                <select name="payment_mode">
+                    <option value="cod">Cash on Delivery</option>
+                    <option value="prepaid_upi">Prepaid UPI</option>
+                    <option value="prepaid_card">Prepaid Card</option>
+                    <option value="emi">EMI</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Discount (%)</label>
+                <input type="number" name="discount_pct"
+                       value="30" min="0" max="100" step="any" required>
+            </div>
+
+            <div class="field">
+                <label>Quantity</label>
+                <input type="number" name="qty"
+                       value="1" min="1" required>
+            </div>
+
+            <div class="field">
+                <label>Order Value (₹)</label>
+                <input type="number" name="order_value_inr"
+                       value="4750" min="0" step="any" required>
+            </div>
+
+            <div class="field">
+                <label>Promised Delivery Days</label>
+                <input type="number" name="promised_delivery_days"
+                       value="7" min="0" required>
+            </div>
+
+            <div class="field">
+                <label>Delivery Pincode</label>
+                <input type="number" name="delivery_pincode"
+                       value="110001" min="0" max="999999" required>
+            </div>
+
+            <div class="field">
+                <label>Gift Order?</label>
+                <select name="is_gift">
+                    <option value="N">No</option>
+                    <option value="Y">Yes</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Order Source</label>
+                <select name="source">
+                    <option value="crm">CRM</option>
+                    <option value="partner_feed">Partner Feed</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Order Hour (0-23)</label>
+                <input type="number" name="order_hour"
+                       value="14" min="0" max="23" required>
+            </div>
+
+            <div class="field">
+                <label>Order Day (1-31)</label>
+                <input type="number" name="order_day"
+                       value="5" min="1" max="31" required>
+            </div>
+
+            <div class="field">
+                <label>Order Month (1-12)</label>
+                <input type="number" name="order_month"
+                       value="10" min="1" max="12" required>
+            </div>
+
+            <div class="field">
+                <label>Weekday (0-6)</label>
+                <input type="number" name="order_weekday"
+                       value="1" min="0" max="6" required>
+            </div>
+
+        </div>
+
+        <h3 class="subsection">Customer Information</h3>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Previous Orders</label>
+                <input type="number" name="customer_prior_orders"
+                       value="3" min="0" required>
+            </div>
+
+            <div class="field">
+                <label>Previous Returns</label>
+                <input type="number" name="customer_prior_returns"
+                       value="1" min="0" required>
+            </div>
+
+            <div class="field">
+                <label>City</label>
+                <input name="city" value="Delhi" required>
+            </div>
+
+            <div class="field">
+                <label>State</label>
+                <input name="state" value="Delhi" required>
+            </div>
+
+            <div class="field">
+                <label>Shield Member?</label>
+                <select name="shield_member">
+                    <option value="N">No</option>
+                    <option value="Y">Yes</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Customer Tenure (Days)</label>
+                <input type="number" name="customer_tenure_days"
+                       value="400" min="0" required>
+            </div>
+
+        </div>
+
+        <h3 class="subsection">Product Information</h3>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Product Family</label>
+                <input name="family" value="Mixer Grinder" required>
+            </div>
+
+            <div class="field">
+                <label>List Price (₹)</label>
+                <input type="number" name="list_price_inr"
+                       value="5500" min="0" step="any" required>
+            </div>
+
+            <div class="field">
+                <label>Warranty (Months)</label>
+                <input type="number" name="warranty_months"
+                       value="12" min="0" required>
+            </div>
+
+            <div class="field">
+                <label>Product Age (Days)</label>
+                <input type="number" name="product_age_days"
+                       value="500" min="0" required>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="predict-btn" id="predictButton">
+                Predict Return Risk
+            </button>
+
+            <button type="reset" class="reset-btn" id="resetButton">
+                Reset Form
+            </button>
+        </div>
+
+    </form>
+
+    <p class="error" id="errorMessage"></p>
+</section>
+
+<section class="card result" id="resultCard">
+
+    <div class="result-heading">
+        <h2 class="section-title">Prediction Result</h2>
+        <span class="risk" id="riskCategory">--</span>
+    </div>
+
+    <p>Estimated Return Risk</p>
+
+    <div class="score" id="riskScore">--%</div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <p class="note">Model-estimated probability of return</p>
+
+    <h3 class="result-subtitle">Risk Indicators</h3>
+
+    <ul class="reasons" id="reasonsList"></ul>
+
+    <p class="note" id="predictionNote"></p>
+
+    <p class="note">
+        This score is an estimate, not a guarantee of return.
+        Do not automatically hold an order based only on this prediction.
+    </p>
+
+</section>
+
+<footer>
+    Kestrel Home | Returns Risk Prediction
+</footer>
+
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000";
+
+const form = document.getElementById("predictionForm");
+const resultCard = document.getElementById("resultCard");
+const errorMessage = document.getElementById("errorMessage");
+const predictButton = document.getElementById("predictButton");
+
+const numericFields = [
+    "discount_pct",
+    "qty",
+    "order_value_inr",
+    "promised_delivery_days",
+    "delivery_pincode",
+    "customer_prior_orders",
+    "customer_prior_returns",
+    "order_hour",
+    "order_day",
+    "order_month",
+    "order_weekday",
+    "customer_tenure_days",
+    "list_price_inr",
+    "warranty_months",
+    "product_age_days"
+];
+
+// Check whether the API is running
+async function checkAPI() {
+    const status = document.getElementById("apiStatus");
+    const statusText = document.getElementById("apiStatusText");
+
+    try {
+        const response = await fetch(API_URL + "/");
+
+        if (!response.ok) {
+            throw new Error("API unavailable");
+        }
+
+        status.className = "api-status connected";
+        statusText.textContent = "API Connected";
+
+    } catch (error) {
+        status.className = "api-status disconnected";
+        statusText.textContent = "API Disconnected";
+    }
+}
+
+checkAPI();
+setInterval(checkAPI, 10000);
+
+// Submit order for prediction
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    errorMessage.textContent = "";
+    resultCard.style.display = "none";
+
+    predictButton.disabled = true;
+    predictButton.textContent = "Predicting...";
+
+    try {
+        const formData = new FormData(form);
+        const order = Object.fromEntries(formData.entries());
+
+        numericFields.forEach(field => {
+            order[field] = Number(order[field]);
+
+            if (!Number.isFinite(order[field])) {
+                throw new Error("Please enter valid numeric values.");
+            }
+        });
+
+        if (order.customer_prior_returns > order.customer_prior_orders) {
+            throw new Error("Previous returns cannot exceed previous orders.");
+        }
+
+        const response = await fetch(API_URL + "/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(order)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : JSON.stringify(data.detail)
+            );
+        }
+
+        const score = Number(data.return_risk_percentage);
+
+        document.getElementById("riskScore").textContent = score + "%";
+
+        const category = document.getElementById("riskCategory");
+        category.textContent = data.risk_category + " Risk";
+        category.className = "risk " + data.risk_category.toLowerCase();
+
+        const progress = document.getElementById("progressFill");
+        progress.style.width = score + "%";
+
+        const reasonsList = document.getElementById("reasonsList");
+        reasonsList.replaceChildren();
+
+        data.reasons.forEach(reason => {
+            const item = document.createElement("li");
+            item.textContent = reason;
+            reasonsList.appendChild(item);
+        });
+
+        document.getElementById("predictionNote").textContent = data.note;
+
+        resultCard.style.display = "block";
+        resultCard.scrollIntoView({ behavior: "smooth" });
+
+    } catch (error) {
+        errorMessage.textContent = "Prediction error: " + error.message;
+
+    } finally {
+        predictButton.disabled = false;
+        predictButton.textContent = "Predict Return Risk";
+    }
+});
+
+// Reset result when the form is cleared
+form.addEventListener("reset", function() {
+    resultCard.style.display = "none";
+    errorMessage.textContent = "";
+    document.getElementById("progressFill").style.width = "0%";
+});
+</script>
+
+</body>
+</html>

@@ -95,11 +95,11 @@ No paid API calls were used by the prediction service.
 
 I discarded approaches that would have added unnecessary complexity or required paid services.
 
-**Screen recording:** [ADD PUBLIC GOOGLE DRIVE RECORDING LINK – MAXIMUM 3 MINUTES]
+**Screen recording:** [https://drive.google.com/file/d/1K7d4-gvw310F0Xta5M9LKKjc_o4JtSby/view?usp=drive_link]
 
 ## 9. Public Google Drive Link
 
-[https://drive.google.com/file/d/1K7d4-gvw310F0Xta5M9LKKjc_o4JtSby/view?usp=drive_link]
+[https://drive.google.com/drive/folders/1XCGePxF1k20Sog3P_g13esimtO--ri77?usp=drive_link]
 
 ## 10. Someone picks this up on Monday and you are unreachable. The three things they need to know.
 
@@ -109,7 +109,7 @@ I discarded approaches that would have added unnecessary complexity or required 
 
 ## 11. Honest hours spent
 
-[ENTER YOUR ACTUAL TOTAL HOURS]
+[18 hours]
 
 ## 12. GitHub Repository Link
 
